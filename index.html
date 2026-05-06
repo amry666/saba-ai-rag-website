@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>SABA-DA | Next-Gen AI Data Assistant</title>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome 6 -->
+    <title>SABA-DA | AI Data Assistant — Complete Documentation</title>
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="assets/img/logo-saba-da.svg">
+    <link rel="shortcut icon" type="image/svg+xml" href="assets/img/logo-saba-da.svg">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <!-- AOS -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <!-- Swiper JS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <!-- Mermaid JS -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -21,61 +24,112 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            background: #050B14;
-            color: #E8EDF5;
+            background: #0A0C12;
+            color: #E4E9F2;
             overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        /* Typography */
+        h1,
+        h2,
+        h3,
+        h4,
+        .logo,
+        .nav-links a,
+        .btn {
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: -0.02em;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            font-size: 2rem;
+            line-height: 1.3;
+            margin-bottom: 1rem;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            line-height: 1.4;
+            margin-bottom: 0.75rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: #B0C0D4;
         }
 
         /* Custom cursor */
         .cursor {
             width: 8px;
             height: 8px;
-            background: #2DD4BF;
+            background: #00D4AA;
             border-radius: 50%;
             position: fixed;
             pointer-events: none;
             z-index: 9999;
-            transition: transform 0.1s ease;
         }
 
         .cursor-follower {
-            width: 40px;
-            height: 40px;
-            border: 1.5px solid rgba(45, 212, 191, 0.4);
+            width: 45px;
+            height: 45px;
+            border: 1.5px solid rgba(0, 212, 170, 0.35);
             border-radius: 50%;
             position: fixed;
             pointer-events: none;
             z-index: 9998;
-            transition: transform 0.15s ease, width 0.2s, height 0.2s;
+            transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
         }
 
-        /* Canvas Background */
-        #canvas-bg {
+        /* Background */
+        .gradient-bg {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
             z-index: -2;
-            opacity: 0.6;
+            background: radial-gradient(circle at 20% 30%, #0F212E, #050A12);
         }
 
-        .gradient-overlay {
+        .noise {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: radial-gradient(circle at 20% 50%, rgba(5, 11, 20, 0.9), #050B14);
             z-index: -1;
+            opacity: 0.02;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
         }
 
         .container {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 0 40px;
+            padding: 0 48px;
             position: relative;
             z-index: 2;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 24px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            h2 {
+                font-size: 1.6rem;
+            }
         }
 
         /* Navbar */
@@ -85,9 +139,9 @@
             width: 100%;
             padding: 20px 0;
             z-index: 100;
-            backdrop-filter: blur(12px);
-            background: rgba(5, 11, 20, 0.7);
-            border-bottom: 1px solid rgba(45, 212, 191, 0.15);
+            backdrop-filter: blur(16px);
+            background: rgba(10, 12, 18, 0.8);
+            border-bottom: 1px solid rgba(0, 212, 170, 0.12);
             transition: all 0.3s;
         }
 
@@ -95,16 +149,17 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
         }
 
         .logo {
             display: flex;
             align-items: center;
             gap: 12px;
-            font-family: 'Syne', sans-serif;
-            font-size: 1.8rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #FFFFFF, #2DD4BF);
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFFFFF, #00D4AA);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
@@ -114,74 +169,72 @@
             width: 42px;
             height: 42px;
             background: linear-gradient(145deg, #1A2A3A, #0F1A24);
-            border-radius: 16px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid rgba(45, 212, 191, 0.3);
-            box-shadow: 0 0 20px rgba(45, 212, 191, 0.1);
+            border: 1px solid rgba(0, 212, 170, 0.3);
         }
 
         .nav-links {
             display: flex;
-            gap: 48px;
+            gap: 32px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .nav-links a {
             text-decoration: none;
-            color: #B0C4DE;
+            color: #B8C7E7;
             font-weight: 500;
             transition: 0.3s;
-            font-size: 0.95rem;
+            font-size: 0.85rem;
         }
 
         .nav-links a:hover {
-            color: #2DD4BF;
+            color: #00D4AA;
         }
 
         .btn-glow {
-            background: rgba(45, 212, 191, 0.1);
-            border: 1.5px solid #2DD4BF;
-            padding: 10px 28px;
+            background: rgba(0, 212, 170, 0.08);
+            border: 1px solid rgba(0, 212, 170, 0.4);
+            padding: 8px 22px;
             border-radius: 40px;
-            font-weight: 700;
-            color: #2DD4BF;
+            font-weight: 600;
+            color: #00D4AA;
             transition: all 0.3s;
-            backdrop-filter: blur(4px);
+            cursor: pointer;
         }
 
         .btn-glow:hover {
-            background: #2DD4BF;
-            color: #050B14;
-            box-shadow: 0 0 20px rgba(45, 212, 191, 0.5);
-            transform: scale(1.02);
+            background: #00D4AA;
+            color: #0A0C12;
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.5);
         }
 
-        .btn-primary-dark {
-            background: linear-gradient(95deg, #2DD4BF, #0EA5E9);
+        .btn-primary {
+            background: linear-gradient(95deg, #00D4AA, #0EA5E9);
             border: none;
-            padding: 14px 36px;
+            padding: 12px 32px;
             border-radius: 60px;
-            font-weight: 700;
+            font-weight: 600;
             color: white;
-            font-size: 1rem;
             cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 0 20px rgba(45, 212, 191, 0.3);
+            transition: 0.3s;
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.25);
         }
 
-        .btn-primary-dark:hover {
+        .btn-primary:hover {
             transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(45, 212, 191, 0.4);
+            box-shadow: 0 12px 30px rgba(0, 212, 170, 0.4);
         }
 
-        /* Hero section */
+        /* Hero */
         .hero {
             min-height: 100vh;
             display: flex;
             align-items: center;
-            padding: 120px 0 80px;
+            padding: 140px 0 80px;
         }
 
         .hero-grid {
@@ -193,63 +246,143 @@
 
         .hero-badge {
             display: inline-block;
-            background: rgba(45, 212, 191, 0.15);
+            background: rgba(0, 212, 170, 0.12);
             padding: 6px 18px;
             border-radius: 40px;
-            font-size: 0.8rem;
-            border: 1px solid rgba(45, 212, 191, 0.3);
+            font-size: 0.75rem;
+            border: 1px solid rgba(0, 212, 170, 0.3);
             margin-bottom: 24px;
-            backdrop-filter: blur(4px);
-        }
-
-        .hero h1 {
-            font-size: 4.2rem;
-            line-height: 1.1;
-            font-family: 'Syne', sans-serif;
-            font-weight: 800;
-            margin-bottom: 24px;
-            background: linear-gradient(135deg, #FFFFFF, #B0E0E0);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
         }
 
         .hero p {
-            font-size: 1.2rem;
-            color: #9CAFB9;
+            font-size: 1.1rem;
             margin-bottom: 32px;
-            line-height: 1.6;
         }
 
         .stats {
             display: flex;
             gap: 48px;
             margin-top: 40px;
+            flex-wrap: wrap;
         }
 
         .stat h3 {
             font-size: 2rem;
             font-weight: 800;
-            color: #2DD4BF;
+            color: #00D4AA;
+            margin-bottom: 0;
         }
 
-        /* Screenshot showcase */
-        .showcase-section {
-            padding: 100px 0;
+        .stat p {
+            margin-bottom: 0;
+            font-size: 0.85rem;
         }
 
+        /* Section */
+        .section {
+            padding: 80px 0;
+            border-bottom: 1px solid rgba(0, 212, 170, 0.06);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        .section-sub {
+            color: #8FA0B8;
+            max-width: 800px;
+            margin-bottom: 48px;
+            line-height: 1.6;
+        }
+
+        /* Cards */
+        .card-glass {
+            background: rgba(18, 24, 34, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 212, 170, 0.1);
+            border-radius: 28px;
+            padding: 32px;
+            transition: 0.3s;
+            height: 100%;
+        }
+
+        .card-glass:hover {
+            border-color: rgba(0, 212, 170, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 32px;
+            margin: 32px 0;
+        }
+
+        .grid-3col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px;
+            margin: 32px 0;
+        }
+
+        .tech-badge {
+            background: rgba(0, 212, 170, 0.1);
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin: 4px 4px 0 0;
+            font-family: monospace;
+        }
+
+        .code-block {
+            background: #0D1117;
+            border-radius: 16px;
+            padding: 20px 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            border-left: 3px solid #00D4AA;
+            margin: 20px 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Mermaid Container */
+        .mermaid-container {
+            background: #11161F;
+            border-radius: 24px;
+            padding: 32px 24px;
+            margin: 32px 0;
+            border: 1px solid rgba(0, 212, 170, 0.15);
+            overflow-x: auto;
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            background: transparent;
+        }
+
+        /* Swiper */
         .swiper {
             width: 100%;
-            padding: 30px 0 50px;
+            padding: 20px 0 50px;
         }
 
         .swiper-slide {
-            background: #0F1A24;
-            border-radius: 28px;
+            background: #11161F;
+            border-radius: 24px;
             overflow: hidden;
-            border: 1px solid rgba(45, 212, 191, 0.2);
-            transition: transform 0.3s;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border: 1px solid rgba(0, 212, 170, 0.15);
+            transition: 0.3s;
+        }
+
+        .swiper-slide:hover {
+            border-color: rgba(0, 212, 170, 0.4);
+            transform: scale(1.02);
         }
 
         .swiper-slide img {
@@ -259,294 +392,519 @@
         }
 
         .slide-caption {
-            padding: 20px;
-            background: rgba(5, 11, 20, 0.8);
-            backdrop-filter: blur(8px);
-        }
-
-        /* Cards */
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 30px;
-            margin: 60px 0;
-        }
-
-        .card-glass {
-            background: rgba(15, 26, 36, 0.6);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(45, 212, 191, 0.15);
-            border-radius: 32px;
-            padding: 32px;
-            transition: all 0.4s;
-        }
-
-        .card-glass:hover {
-            border-color: rgba(45, 212, 191, 0.5);
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-        }
-
-        .card-icon {
-            font-size: 2.8rem;
-            color: #2DD4BF;
-            margin-bottom: 20px;
-        }
-
-        /* Feature Grid 2cols */
-        .feature-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 50px;
-            background: linear-gradient(145deg, #0A121C, #050B14);
-            border-radius: 48px;
-            padding: 60px;
-            border: 1px solid rgba(45,212,191,0.2);
-        }
-
-        .feature-list-custom li {
-            margin-bottom: 20px;
-            display: flex;
-            gap: 12px;
-            align-items: center;
+            padding: 16px 20px;
+            background: rgba(10, 12, 18, 0.9);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(0, 212, 170, 0.1);
         }
 
         /* CTA */
-        .cta-glow {
+        .cta-section {
             background: linear-gradient(135deg, #0F212E, #07121C);
-            border-radius: 56px;
-            padding: 70px 48px;
+            border-radius: 48px;
+            padding: 64px 48px;
             text-align: center;
-            border: 1px solid rgba(45,212,191,0.3);
-            margin: 80px 0;
+            margin: 60px 0 80px;
+            border: 1px solid rgba(0, 212, 170, 0.2);
         }
 
         footer {
-            border-top: 1px solid rgba(45,212,191,0.15);
+            border-top: 1px solid rgba(0, 212, 170, 0.08);
             padding: 40px 0;
             text-align: center;
+            font-size: 0.8rem;
+            color: #6A7B8F;
         }
 
-        @media (max-width: 968px) {
-            .hero-grid { grid-template-columns: 1fr; }
-            .hero h1 { font-size: 2.8rem; }
-            .container { padding: 0 20px; }
-            .feature-grid { grid-template-columns: 1fr; padding: 30px; }
+        ul,
+        ol {
+            padding-left: 24px;
+            margin: 16px 0;
+            line-height: 1.7;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        @media (max-width: 768px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2col {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 50px 0;
+            }
+
+            .cta-section {
+                padding: 40px 24px;
+            }
         }
     </style>
 </head>
+
 <body>
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+    <div class="gradient-bg"></div>
+    <div class="noise"></div>
 
-<div class="cursor"></div>
-<div class="cursor-follower"></div>
-
-<canvas id="canvas-bg"></canvas>
-<div class="gradient-overlay"></div>
-
-<nav class="navbar" id="navbar">
-    <div class="container nav-flex">
-        <div class="logo">
-            <div class="logo-icon"><i class="fas fa-microchip"></i></div>
-            SABA-DA
-        </div>
-        <div class="nav-links">
-            <a href="#manfaat">Manfaat</a>
-            <a href="#fitur">Fitur</a>
-            <a href="#demo">Uji Coba</a>
-            <a href="#" class="btn-glow" id="ctaNavBtn"><i class="fab fa-whatsapp"></i> Akses Demo</a>
-        </div>
-    </div>
-</nav>
-
-<!-- Hero -->
-<section class="hero">
-    <div class="container hero-grid">
-        <div data-aos="fade-up" data-aos-duration="1000">
-            <div class="hero-badge"><i class="fas fa-robot"></i> RAG 2.0 · Ready for Production</div>
-            <h1>AI Data Assistant<br><span style="color:#2DD4BF;">Next-Gen Analytics</span></h1>
-            <p>Tanya dalam bahasa Indonesia → dapat SQL, tabel interaktif, chart, dan peta. Tanpa coding, tanpa ribet.</p>
-            <button class="btn-primary-dark" id="heroCta"><i class="fas fa-play"></i> Coba Demo Sekarang</button>
-            <div class="stats">
-                <div class="stat"><h3>75%</h3><p>Riset Selesai</p></div>
-                <div class="stat"><h3>Multi-Profile</h3><p>1 deploy, banyak DB</p></div>
-                <div class="stat"><h3><i class="fas fa-shield-alt"></i></h3><p>Enterprise Ready</p></div>
+    <nav class="navbar" id="navbar">
+        <div class="container nav-flex">
+            <div class="logo">
+                <img src="assets/img/logo-saba-da.svg" alt="SABA-DA Logo" style="height: 42px; width: auto;">
+                <span>SABA-DA</span>
+            </div>
+            <div class="nav-links">
+                <a href="#ringkasan">Ringkasan</a><a href="#arsitektur">Arsitektur</a>
+                <a href="#flow">Flow</a><a href="#struktur">Struktur</a>
+                <a href="#quickstart">Quick Start</a><a href="#fitur">Fitur</a>
+                <a href="#demo-internal" class="btn-glow"><i class="fab fa-whatsapp"></i> Uji Coba</a>
             </div>
         </div>
-        <div data-aos="fade-left" data-aos-duration="1000">
-            <div style="background: rgba(15,26,36,0.5); backdrop-filter: blur(12px); border-radius: 32px; padding: 12px; border:1px solid #2DD4BF30">
-                <img src="https://placehold.co/600x400/0F1A24/2DD4BF?text=SABA-DA+Chat+Preview+%F0%9F%92%AC" alt="chat preview" style="width:100%; border-radius: 24px;">
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div>
+                <div class="hero-badge"><i class="fas fa-flask"></i> 75% Riset · Siap Uji Coba Internal</div>
+                <h1>SABA-DA: <span style="color:#00D4AA">AI Data Assistant</span><br>Tanya Data, Dapat Jawaban Cepat &
+                    Tepat</h1>
+                <p>Asisten data berbasis RAG (Vanna + Ollama + ChromaDB) dengan multi-profile, UI chat publik, REST API,
+                    feedback queue, chart, dan map.</p>
+                <button class="btn-primary" id="heroCta"><i class="fas fa-play"></i> Minta Akses Demo</button>
+                <div class="stats">
+                    <div class="stat">
+                        <h3>75%</h3>
+                        <p>Research Complete</p>
+                    </div>
+                    <div class="stat">
+                        <h3>Multi-Profile</h3>
+                        <p>1 deploy, banyak DB</p>
+                    </div>
+                    <div class="stat">
+                        <h3>RAG + Ollama</h3>
+                        <p>Local LLM ready</p>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div
+                    style="background:rgba(17,22,31,0.6); border-radius:32px; padding:12px; border:1px solid #00D4AA30">
+                    <img src="assets/img/Screenshot%202026-04-29%20105300.png" alt="SABA-DA Preview"
+                        style="width:100%; border-radius:24px;"
+                        onerror="this.src='https://placehold.co/600x400/0F1A24/00D4AA?text=SABA-DA+Preview'">
+                </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- Screenshot Carousel (nyata dari UI asli) -->
-<section class="showcase-section" id="screenshots">
-    <div class="container">
-        <div style="text-align: center; margin-bottom: 48px;" data-aos="fade-up">
-            <h2 style="font-size: 2.5rem; font-family:'Syne';">Lihat langsung antarmuka <span style="color:#2DD4BF;">SABA-DA</span></h2>
-            <p style="color:#9CAFB9;">Chat streaming, Chart Highcharts, Training Queue Developer, dan Map Preview</p>
+    <!-- Ringkasan -->
+    <section id="ringkasan" class="container section">
+        <h2 class="section-title">📖 Ringkasan Proyek</h2>
+        <div class="card-glass">
+            <p><strong>SABA-DA (Data Assistant)</strong> adalah asisten data berbasis RAG untuk text-to-SQL dan
+                knowledge retrieval. Tidak sekadar chatbot biasa, tetapi:</p>
+            <ul>
+                <li>🧠 memahami pertanyaan user tentang data</li>
+                <li>📚 mencari konteks dari schema, dokumentasi, rules, sample query, hasil training</li>
+                <li>🛢️ menyusun SQL yang sesuai untuk database</li>
+                <li>📊 menjalankan query & menyajikan hasil dalam jawaban natural, tabel, chart, atau map</li>
+                <li>♻️ belajar bertahap dari feedback user, koreksi SQL developer, dan contoh training baru</li>
+            </ul>
+            <p><strong>Filosofi:</strong> SABA-DA adalah sistem RAG-assisted data assistant yang menghubungkan
+                pertanyaan bahasa alami ke knowledge internal dan query database nyata.</p>
         </div>
-        <div class="swiper screenshotSwiper" data-aos="zoom-in">
+    </section>
+
+    <!-- Stack -->
+    <section id="stack" class="container section">
+        <h2 class="section-title">🧱 Stack & Istilah Penting</h2>
+        <div class="grid-3col">
+            <div class="card-glass"><i class="fab fa-python" style="font-size:2rem; color:#00D4AA;"></i>
+                <h3>Vanna.ai</h3>
+                <p>Framework text-to-SQL, belajar dari DDL, dokumentasi, dan pasangan pertanyaan-SQL.</p><span
+                    class="tech-badge">vanna-core</span>
+            </div>
+            <div class="card-glass"><i class="fas fa-microchip" style="font-size:2rem; color:#00D4AA;"></i>
+                <h3>Ollama</h3>
+                <p>Runtime LLM lokal, API sederhana, support model seperti llama3.2, qwen, dll.</p><span
+                    class="tech-badge">local LLM</span><span class="tech-badge">cloud-ready</span>
+            </div>
+            <div class="card-glass"><i class="fas fa-database" style="font-size:2rem; color:#00D4AA;"></i>
+                <h3>ChromaDB</h3>
+                <p>Vector store untuk menyimpan embedding, knowledge, dan konteks retrieval.</p><span
+                    class="tech-badge">vector DB</span>
+            </div>
+            <div class="card-glass"><i class="fas fa-bolt" style="font-size:2rem; color:#00D4AA;"></i>
+                <h3>FastAPI + SQLite</h3>
+                <p>REST API, UI chat publik, metadata session, history, feedback, queue training.</p><span
+                    class="tech-badge">async</span><span class="tech-badge">swagger</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mermaid: Flow Chat End-to-End -->
+    <section id="arsitektur" class="container section">
+        <h2 class="section-title">🎨 Flow Chat End-to-End</h2>
+        <div class="mermaid-container">
+            <pre class="mermaid">
+flowchart TD
+    classDef io fill:#1a3a3a,stroke:#00D4AA,color:#E4E9F2
+    classDef action fill:#1a2a3a,stroke:#0EA5E9,color:#E4E9F2
+    classDef decision fill:#2a1a2a,stroke:#F59E0B,color:#E4E9F2
+    classDef store fill:#1a2a3a,stroke:#8B5CF6,color:#E4E9F2
+
+    A[User tanya UI/API]:::io --> B[Auth, session, rate limit]:::action
+    B --> C[Build history & effective_question]:::action
+    C --> D{force_direct_answer?}:::decision
+    D -->|Ya| GA[Jawab general tanpa SQL]:::action
+    D -->|Tidak| E{Visual follow-up?}:::decision
+    E -->|Ya| VF[Reuse records, bangun visual baru]:::action
+    E -->|Tidak| F{Boleh learned cache?}:::decision
+    F -->|Ya| G[Cari cache score tinggi]:::action
+    G -->|Hit| HC[Return cache]:::store
+    G -->|Miss| H[VannaService route]:::action
+    F -->|Tidak| H
+    H --> I{Ada sample SQL YAML?}:::decision
+    I -->|Ya| CS[Validate SQL config]:::action
+    I -->|Tidak| J[Generate SQL via Ollama]:::action
+    CS --> K[Validasi SQL & execute DB]:::action
+    J --> K
+    K --> L[Natural answer LLM]:::action
+    L --> M[Build display: table/chart/map]:::action
+    M --> N[Simpan metadata & learned cache]:::store
+    GA --> N
+    VF --> N
+    HC --> N
+        </pre>
+        </div>
+    </section>
+
+    <!-- Mermaid: Feedback Loop -->
+    <section class="container section">
+        <h2 class="section-title">🔄 Feedback & Learning Loop</h2>
+        <div class="mermaid-container">
+            <pre class="mermaid">
+flowchart TD
+    classDef io fill:#1a3a3a,stroke:#00D4AA,color:#E4E9F2
+    classDef action fill:#1a2a3a,stroke:#0EA5E9,color:#E4E9F2
+    classDef decision fill:#2a1a2a,stroke:#F59E0B,color:#E4E9F2
+
+    A[User kirim feedback]:::io --> B[POST /training/feedback]:::action
+    B --> C[Queue status pending]:::action
+    C --> D{Feedback positif?}:::decision
+    D -->|Ya| E[Simpan learned_conversations score tinggi]:::action
+    E --> F[QSQL pair untuk training berikutnya]:::action
+    D -->|Tidak| G{Alasan: jawab langsung?}:::decision
+    G -->|Ya| H[Retry dengan force_direct_answer]:::action
+    G -->|Tidak| I[Simpan score 0 + alasan]:::action
+    I --> J[Tersedia review developer]:::action
+    H --> J
+    F --> J
+        </pre>
+        </div>
+    </section>
+
+    <!-- Mermaid: Training Flow -->
+    <section class="container section">
+        <h2 class="section-title">📚 Training Flow</h2>
+        <div class="mermaid-container">
+            <pre class="mermaid">
+flowchart TD
+    classDef io fill:#1a3a3a,stroke:#00D4AA,color:#E4E9F2
+    classDef action fill:#1a2a3a,stroke:#0EA5E9,color:#E4E9F2
+    classDef decision fill:#2a1a2a,stroke:#F59E0B,color:#E4E9F2
+
+    A[Jalankan train/retrain]:::io --> B[Baca config training]:::action
+    B --> C{include_schema?}:::decision
+    C -->|Ya| D[Fetch INFORMATION_SCHEMA]:::action
+    D --> E[Build DDL & sample data]:::action
+    C -->|Tidak| F[Lewati schema]:::action
+    E --> G[Train dokumentasi ke Chroma]:::action
+    F --> G
+    G --> H[Build sample SQL entries]:::action
+    H --> I[Gather feedback approved]:::action
+    I --> J[Train question-SQL pairs]:::action
+    J --> K[Tulis artifact log & JSON]:::action
+        </pre>
+        </div>
+    </section>
+
+    <!-- Mermaid: Cache Jawaban -->
+    <section class="container section">
+        <h2 class="section-title">⚡ Cache Jawaban (Learned Conversation)</h2>
+        <div class="mermaid-container">
+            <pre class="mermaid">
+flowchart TD
+    classDef io fill:#1a3a3a,stroke:#00D4AA,color:#E4E9F2
+    classDef action fill:#1a2a3a,stroke:#0EA5E9,color:#E4E9F2
+    classDef decision fill:#2a1a2a,stroke:#F59E0B,color:#E4E9F2
+
+    A[Pertanyaan baru]:::io --> B[Normalisasi teks]:::action
+    B --> C{Ada sample SQL?}:::decision
+    C -->|Ya| D[Lewati cache]:::action
+    C -->|Tidak| E{force_followup?}:::decision
+    E -->|Ya| D
+    E -->|Tidak| F[Search learned_conversations]:::action
+    F --> G{Similarity >= 0.86?}:::decision
+    G -->|Tidak| H[Panggil alur normal]:::action
+    G -->|Ya| I[Return jawaban cached]:::action
+    I --> J[Update hit_count]:::action
+        </pre>
+        </div>
+    </section>
+
+    <!-- Struktur File -->
+    <section id="struktur" class="container section">
+        <h2 class="section-title">🗂️ Struktur Folder & Peta Config</h2>
+        <div class="card-glass">
+            <div class="code-block">
+                profiles/
+                tapal_desa/
+                config.yaml
+                .env
+                config/
+                10-database.yaml # koneksi database, driver
+                20-vanna.yaml # model Ollama, Chroma, retrieval
+                30-app.yaml # branding, UI, chart/map, masking
+                40-training-base.yaml # whitelist schema, deskripsi tabel/kolom
+                50-training-sample-queries.yaml # contoh Q-SQL
+                55-training-stored-procedures.yaml
+                60-training-rules.yaml # aturan bisnis, join penting
+                70-platform.yaml # path runtime, auth, rate limit
+                var/ # artefak runtime
+            </div>
+            <p><strong>Praktik:</strong> SQL salah konteks → cek 50,55,60. Jawaban/UI perlu diubah → cek 30. Training
+                belum kenal schema baru → cek 40.</p>
+        </div>
+    </section>
+
+    <!-- Quick Start -->
+    <section id="quickstart" class="container section">
+        <h2 class="section-title">🚀 Quick Start</h2>
+        <div class="grid-2col">
+            <div class="card-glass">
+                <h3>Setup Environment</h3>
+                <div class="code-block">py -3.12 -m venv .venv
+                    .venv\Scripts\Activate.ps1
+                    pip install -r requirements.txt</div>
+                <h3 style="margin-top:24px">Alur Cepat</h3>
+                <div class="code-block">py main.py --profile tapal_desa validate-config
+                    py main.py --profile tapal_desa inspect
+                    py main.py --profile tapal_desa train
+                    py main.py --profile tapal_desa serve-ui</div>
+                <p>UI publik: <code>http://127.0.0.1:8000/chat</code></p>
+            </div>
+            <div class="card-glass">
+                <h3>Command Penting</h3>
+                <div class="code-block">validate-config | inspect | train | serve-ui
+                    ask "siapa pegawai di Ranting 4" --sql-only
+                    retrain --fresh
+                    training-pending
+                    create-profile hr-mssql --from-profile tapal_desa</div>
+                <h3 style="margin-top:24px">Deployment</h3>
+                <div class="code-block">py main.py serve-api --port 8000
+                    py main.py serve --port 5000 # trainer legacy</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screenshot Swiper dengan asset lokal -->
+    <section class="container section">
+        <h2 class="section-title">🖼️ Preview UI SABA-DA</h2>
+        <div class="swiper screenshotSwiper">
             <div class="swiper-wrapper">
-                <!-- screenshot UI asli dari README project (menggunakan asset yang disebutkan) -->
                 <div class="swiper-slide">
-                    <img src="https://placehold.co/800x500/0F1A24/2DD4BF?text=Chat+Streaming+%26+SQL+Inspector" alt="Chat UI">
-                    <div class="slide-caption">💬 Chat dengan streaming, stop & retry</div>
+                    <img src="assets/img/Screenshot%202026-04-29%20105300.png" alt="Halaman awal SABA-DA"
+                        onerror="this.src='https://placehold.co/800x450/0F1A24/00D4AA?text=Halaman+Awal'">
+                    <div class="slide-caption">🏠 Halaman awal SABA-DA</div>
                 </div>
                 <div class="swiper-slide">
-                    <img src="https://placehold.co/800x500/0F1A24/2DD4BF?text=Chart+Highcharts+%2B+Map+Leaflet" alt="Chart & Map">
-                    <div class="slide-caption">📊 Chart interaktif + peta persebaran data</div>
+                    <img src="assets/img/Screenshot%202026-05-06%20151110.png" alt="Chat streaming"
+                        onerror="this.src='https://placehold.co/800x450/0F1A24/00D4AA?text=Chat+Streaming'">
+                    <div class="slide-caption">💬 Chat streaming, stop & retry</div>
                 </div>
                 <div class="swiper-slide">
-                    <img src="https://placehold.co/800x500/0F1A24/2DD4BF?text=Training+Queue+%7C+Approve%2FReject+SQL" alt="Training Queue">
-                    <div class="slide-caption">🛠️ Developer training queue & koreksi SQL</div>
+                    <img src="assets/img/Screenshot%202026-04-29%20105802.png" alt="Chart Highcharts"
+                        onerror="this.src='https://placehold.co/800x450/0F1A24/00D4AA?text=Chart+Highcharts'">
+                    <div class="slide-caption">📊 Chart Highcharts interaktif</div>
                 </div>
                 <div class="swiper-slide">
-                    <img src="https://placehold.co/800x500/0F1A24/2DD4BF?text=Multi-Profile+Config+%28YAML%29" alt="Config">
-                    <div class="slide-caption">⚙️ Konfigurasi per domain: database, rules, sample query</div>
+                    <img src="assets/img/Screenshot%202026-05-06%20151110.png" alt="Training Queue"
+                        onerror="this.src='https://placehold.co/800x450/0F1A24/00D4AA?text=Training+Queue'">
+                    <div class="slide-caption">🛠️ Training queue developer: approve/reject SQL</div>
+                </div>
+                <div class="swiper-slide">
+                    <img src="assets/img/Screenshot%202026-04-29%20110029.png" alt="Peta Interaktif"
+                        onerror="this.src='https://placehold.co/800x450/0F1A24/00D4AA?text=Peta+Interaktif'">
+                    <div class="slide-caption">🗺️ Peta interaktif dengan Leaflet</div>
                 </div>
             </div>
             <div class="swiper-pagination"></div>
             <div class="swiper-button-next"></div>
             <div class="swiper-button-prev"></div>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- Manfaat Section -->
-<section id="manfaat" class="container" style="margin: 60px auto;">
-    <div style="text-align: center;" data-aos="fade-up">
-        <h2 style="font-size: 2.2rem;">✨ Kenapa perusahaan <br>memilih <span style="color:#2DD4BF;">SABA-DA</span>?</h2>
-        <p style="color:#9CAFB9; max-width: 700px; margin: 20px auto;">Platform RAG untuk text-to-SQL dengan siklus belajar dari feedback user & developer</p>
-    </div>
-    <div class="cards-grid" data-aos="fade-up" data-aos-delay="100">
-        <div class="card-glass"><div class="card-icon"><i class="fas fa-brain"></i></div><h3>Cerdas & Kontekstual</h3><p>Memahami istilah bisnis, alias tabel, dan aturan domain lewat training YAML</p></div>
-        <div class="card-glass"><div class="card-icon"><i class="fas fa-chart-line"></i></div><h3>Visual Kekinian</h3><p>Highcharts, Leaflet map, Mermaid diagram — decision making lebih tajam</p></div>
-        <div class="card-glass"><div class="card-icon"><i class="fas fa-laptop-code"></i></div><h3>Multi-Profile</h3><p>Satu instance untuk desa, keuangan, logistik — terisolasi konfigurasi & database</p></div>
-        <div class="card-glass"><div class="card-icon"><i class="fas fa-shield-virus"></i></div><h3>Privasi & Aman</h3><p>Dynamic masking, whitelist schema, guardrail SQL, dan SSO terintegrasi</p></div>
-    </div>
-</section>
-
-<!-- Fitur Unggulan -->
-<section id="fitur" class="container" style="margin: 80px auto;">
-    <div class="feature-grid" data-aos="flip-up">
-        <div>
-            <i class="fas fa-cogs" style="font-size: 2.5rem; color:#2DD4BF;"></i>
-            <h3 style="font-size: 1.8rem; margin: 20px 0;">Arsitektur modern<br>siap produksi</h3>
-            <ul class="feature-list-custom" style="list-style: none; margin-top: 20px;">
-                <li><i class="fas fa-check-circle" style="color:#2DD4BF;"></i> Vanna + Ollama + ChromaDB</li>
-                <li><i class="fas fa-check-circle" style="color:#2DD4BF;"></i> FastAPI + SQLite metadata + session</li>
-                <li><i class="fas fa-check-circle" style="color:#2DD4BF;"></i> Feedback loop dan training queue</li>
-                <li><i class="fas fa-check-circle" style="color:#2DD4BF;"></i> Chart correction & map preview limit</li>
-                <li><i class="fas fa-check-circle" style="color:#2DD4BF;"></i> Cache jawaban (learned conversation)</li>
-            </ul>
-        </div>
-        <div>
-            <i class="fas fa-rocket" style="font-size: 2.5rem; color:#2DD4BF;"></i>
-            <h3 style="font-size: 1.8rem; margin: 20px 0;">Cepat terintegrasi</h3>
-            <p>Deploy dalam hitungan menit dengan profile template. Dukungan SQL Server, rencana postgres, dan Ollama lokal/cloud.</p>
-            <div style="margin-top: 30px; background: rgba(45,212,191,0.05); border-radius: 20px; padding: 20px;">
-                <code style="color:#B0E0E0;">py main.py create-profile hr-mssql</code><br>
-                <code style="color:#B0E0E0;">py main.py train && serve-ui</code>
-                <p style="margin-top: 16px; font-size: 0.85rem;">✅ 75% riset — sudah termasuk pipeline RAG, UI modern, dan API endpoint</p>
+    <!-- Fitur Keamanan & Metadata -->
+    <section id="fitur" class="container section">
+        <h2 class="section-title">🛡️ Keamanan Data & Metadata</h2>
+        <div class="grid-2col">
+            <div class="card-glass">
+                <h3><i class="fas fa-shield-alt"></i> Guardrail & Masking</h3>
+                <ul>
+                    <li>Exclude tables/columns dari training</li>
+                    <li>Dynamic masking untuk NIK, email, telepon</li>
+                    <li>Preview map dibatasi (max_polygons, vertices)</li>
+                    <li>Hanya SELECT / EXEC SP whitelist</li>
+                    <li>Rate limit per endpoint</li>
+                    <li>Integrasi SABA-SSO dengan role</li>
+                </ul>
+            </div>
+            <div class="card-glass">
+                <h3><i class="fas fa-database"></i> Tabel Metadata</h3>
+                <div class="code-block" style="margin:0">chat_sessions
+                    chat_messages
+                    user_feedback_training_queue
+                    developer_sql_corrections
+                    ui_training_examples
+                    learned_conversations</div>
+                <p style="margin-top:16px"><strong>Skor cache:</strong> feedback positif → score tinggi → jadi cache
+                    jawaban.</p>
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- CTA Demo -->
-<section id="demo" class="container">
-    <div class="cta-glow" data-aos="zoom-in-up">
-        <i class="fas fa-flask" style="font-size: 3rem; color:#2DD4BF; margin-bottom: 16px; display: inline-block;"></i>
-        <h2 style="font-size: 2rem;">Siap uji coba? 🧪</h2>
-        <p style="margin: 16px 0 28px; color:#B0C4DE; max-width: 600px; margin-left: auto; margin-right: auto;">Tim R&D INSABA membuka akses demo untuk internal. Dapatkan pengalaman AI Data Assistant dengan database real.</p>
-        <button class="btn-primary-dark" id="finalCta"><i class="fab fa-whatsapp"></i> Hubungi Tim & Uji Coba</button>
-        <p style="margin-top: 28px; font-size: 0.8rem;"><i class="fas fa-code"></i> saba-ai-rag | 75% research completed | ready for pilot</p>
-    </div>
-</section>
+    <!-- Batasan & Roadmap -->
+    <section class="container section">
+        <h2 class="section-title">⚠️ Batasan & Roadmap</h2>
+        <div class="grid-2col">
+            <div class="card-glass">
+                <h3>Batasan Saat Ini</h3>
+                <ul>
+                    <li>Implementasi paling matang: SQL Server (mssql)</li>
+                    <li>Integrasi Vanna + Ollama + Chroma masih pola legacy</li>
+                    <li>KV cache schema tidak persist antar restart</li>
+                </ul>
+            </div>
+            <div class="card-glass">
+                <h3>✅ Sudah Siap</h3>
+                <ul>
+                    <li>Feedback user & koreksi SQL developer</li>
+                    <li>Session & history per-user</li>
+                    <li>REST API lengkap</li>
+                    <li>Learned conversation sebagai cache</li>
+                    <li>Koreksi chart permanen</li>
+                    <li>Favicon & tema sesuai profile</li>
+                </ul>
+            </div>
+        </div>
+    </section>
 
-<footer>
-    <div class="container">
-        <p>© 2025 SABA-DA — Research & Development INSABA | <i class="fas fa-database"></i> AI Data Assistant untuk transformasi digital</p>
-    </div>
-</footer>
+    <!-- CTA Internal -->
+    <section id="demo-internal" class="container">
+        <div class="cta-section">
+            <i class="fas fa-flask" style="font-size:3rem; color:#00D4AA;"></i>
+            <h2 style="font-size:2rem; margin:20px 0;">Siap Uji Coba Internal</h2>
+            <p style="max-width:600px; margin:0 auto 28px;">Proyek sudah 75% riset. Tim R&D INSABA mengundang developer
+                & stakeholder untuk mencoba SABA-DA langsung.</p>
+            <button class="btn-primary" id="finalCta"><i class="fab fa-whatsapp"></i> Hubungi Tim R&D →</button>
+            <p style="margin-top:28px; font-size:0.75rem;"><i class="fas fa-lock"></i> Repo private: akses internal via
+                GitHub INSABA</p>
+        </div>
+    </section>
 
-<!-- Library JS -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script>
-    // AOS init
-    AOS.init({ duration: 800, once: false, mirror: true });
+    <footer>
+        <div class="container">
+            <p>© 2025 SABA-DA — Research & Development INSABA | RAG-Assisted Data Assistant | Vanna + Ollama + ChromaDB
+                + FastAPI</p>
+        </div>
+    </footer>
 
-    // Custom cursor
-    const cursor = document.querySelector('.cursor');
-    const follower = document.querySelector('.cursor-follower');
-    document.addEventListener('mousemove', (e) => {
-        gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
-        gsap.to(follower, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.2 });
-    });
-    document.querySelectorAll('a, button').forEach(el => {
-        el.addEventListener('mouseenter', () => {
-            gsap.to(follower, { scale: 1.5, borderColor: '#2DD4BF', duration: 0.2 });
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                background: '#0A0C12',
+                primaryColor: '#00D4AA',
+                primaryBorderColor: '#0EA5E9',
+                primaryTextColor: '#E4E9F2',
+                lineColor: '#00D4AA',
+                secondaryColor: '#1A2A3A',
+                tertiaryColor: '#2A3A44'
+            },
+            flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+            securityLevel: 'loose'
         });
-        el.addEventListener('mouseleave', () => {
-            gsap.to(follower, { scale: 1, borderColor: 'rgba(45,212,191,0.4)', duration: 0.2 });
+
+        // Custom cursor
+        const cursor = document.querySelector('.cursor');
+        const follower = document.querySelector('.cursor-follower');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
+            gsap.to(follower, { x: e.clientX - 22, y: e.clientY - 22, duration: 0.2 });
         });
-    });
+        document.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => gsap.to(follower, { scale: 1.6, borderColor: '#00D4AA', duration: 0.2 }));
+            el.addEventListener('mouseleave', () => gsap.to(follower, { scale: 1, borderColor: 'rgba(0,212,170,0.35)', duration: 0.2 }));
+        });
 
-    // Three.js Background
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas-bg'), alpha: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    const geometry = new THREE.TorusKnotGeometry(2.5, 0.6, 200, 32);
-    const material = new THREE.MeshBasicMaterial({ color: 0x2DD4BF, wireframe: true, transparent: true, opacity: 0.12 });
-    const knot = new THREE.Mesh(geometry, material);
-    scene.add(knot);
-    camera.position.z = 8;
-    function animate() {
-        requestAnimationFrame(animate);
-        knot.rotation.x += 0.003;
-        knot.rotation.y += 0.005;
-        renderer.render(scene, camera);
-    }
-    animate();
-    window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+        // GSAP Scroll Animations
+        gsap.registerPlugin(ScrollTrigger);
+        gsap.utils.toArray('.card-glass, .section-title, .mermaid-container').forEach(el => {
+            gsap.from(el, {
+                scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none reverse' },
+                y: 35,
+                opacity: 0,
+                duration: 0.7,
+                ease: 'power2.out'
+            });
+        });
 
-    // Swiper Screenshot
-    new Swiper('.screenshotSwiper', {
-        loop: true,
-        autoplay: { delay: 3500, disableOnInteraction: false },
-        pagination: { el: '.swiper-pagination', clickable: true },
-        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
-        effect: 'slide',
-        breakpoints: { 640: { slidesPerView: 1 }, 1024: { slidesPerView: 2 } }
-    });
+        // Stagger untuk grid
+        gsap.from('.grid-2col, .grid-3col', {
+            scrollTrigger: { trigger: '.grid-2col', start: 'top 88%' },
+            opacity: 0,
+            y: 30,
+            duration: 0.6,
+            stagger: 0.1
+        });
 
-    // Navbar shrink on scroll
-    window.addEventListener('scroll', () => {
-        const nav = document.getElementById('navbar');
-        if (window.scrollY > 50) nav.style.background = 'rgba(5, 11, 20, 0.95)';
-        else nav.style.background = 'rgba(5, 11, 20, 0.7)';
-    });
+        // Swiper
+        new Swiper('.screenshotSwiper', {
+            loop: true,
+            autoplay: { delay: 4000, disableOnInteraction: false },
+            pagination: { el: '.swiper-pagination', clickable: true },
+            navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+            slidesPerView: 1,
+            breakpoints: { 768: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }
+        });
 
-    // CTA buttons (WhatsApp integration)
-    const waNumber = "6281234567890"; // ganti dengan nomor tim INSABA
-    const waMessage = "Halo SABA-DA team, saya tertarik untuk uji coba AI Data Assistant. Mohon informasi akses demo.";
-    function openWA() {
-        window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}`, '_blank');
-    }
-    document.getElementById('heroCta').addEventListener('click', openWA);
-    document.getElementById('ctaNavBtn').addEventListener('click', openWA);
-    document.getElementById('finalCta').addEventListener('click', openWA);
-</script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) nav.style.background = 'rgba(10,12,18,0.95)';
+            else nav.style.background = 'rgba(10,12,18,0.8)';
+        });
+
+        // CTA WhatsApp (ganti nomor dengan PIC internal INSABA)
+        const waNumber = "6281234567890";
+        const waMessage = "Halo Tim R&D SABA-DA, saya tertarik uji coba internal AI Data Assistant. Mohon info akses demo.";
+        function openWA() { window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}`, '_blank'); }
+        document.getElementById('heroCta')?.addEventListener('click', openWA);
+        document.getElementById('finalCta')?.addEventListener('click', openWA);
+    </script>
 </body>
+
 </html>
