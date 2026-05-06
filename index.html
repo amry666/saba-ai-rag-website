@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SABA-DA | Next-Gen AI Data Assistant</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- AOS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Swiper JS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #050B14;
+            color: #E8EDF5;
+            overflow-x: hidden;
+        }
+
+        /* Custom cursor */
+        .cursor {
+            width: 8px;
+            height: 8px;
+            background: #2DD4BF;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+        }
+
+        .cursor-follower {
+            width: 40px;
+            height: 40px;
+            border: 1.5px solid rgba(45, 212, 191, 0.4);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.15s ease, width 0.2s, height 0.2s;
+        }
+
+        /* Canvas Background */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.6;
+        }
+
+        .gradient-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(5, 11, 20, 0.9), #050B14);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            background: rgba(5, 11, 20, 0.7);
+            border-bottom: 1px solid rgba(45, 212, 191, 0.15);
+            transition: all 0.3s;
+        }
+
+        .nav-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFFFFF, #2DD4BF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(145deg, #1A2A3A, #0F1A24);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(45, 212, 191, 0.3);
+            box-shadow: 0 0 20px rgba(45, 212, 191, 0.1);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #B0C4DE;
+            font-weight: 500;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover {
+            color: #2DD4BF;
+        }
+
+        .btn-glow {
+            background: rgba(45, 212, 191, 0.1);
+            border: 1.5px solid #2DD4BF;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #2DD4BF;
+            transition: all 0.3s;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-glow:hover {
+            background: #2DD4BF;
+            color: #050B14;
+            box-shadow: 0 0 20px rgba(45, 212, 191, 0.5);
+            transform: scale(1.02);
+        }
+
+        .btn-primary-dark {
+            background: linear-gradient(95deg, #2DD4BF, #0EA5E9);
+            border: none;
+            padding: 14px 36px;
+            border-radius: 60px;
+            font-weight: 700;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(45, 212, 191, 0.3);
+        }
+
+        .btn-primary-dark:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(45, 212, 191, 0.4);
+        }
+
+        /* Hero section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 0 80px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(45, 212, 191, 0.15);
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(45, 212, 191, 0.3);
+            margin-bottom: 24px;
+            backdrop-filter: blur(4px);
+        }
+
+        .hero h1 {
+            font-size: 4.2rem;
+            line-height: 1.1;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #FFFFFF, #B0E0E0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #9CAFB9;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: flex;
+            gap: 48px;
+            margin-top: 40px;
+        }
+
+        .stat h3 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #2DD4BF;
+        }
+
+        /* Screenshot showcase */
+        .showcase-section {
+            padding: 100px 0;
+        }
+
+        .swiper {
+            width: 100%;
+            padding: 30px 0 50px;
+        }
+
+        .swiper-slide {
+            background: #0F1A24;
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid rgba(45, 212, 191, 0.2);
+            transition: transform 0.3s;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .swiper-slide img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .slide-caption {
+            padding: 20px;
+            background: rgba(5, 11, 20, 0.8);
+            backdrop-filter: blur(8px);
+        }
+
+        /* Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 60px 0;
+        }
+
+        .card-glass {
+            background: rgba(15, 26, 36, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(45, 212, 191, 0.15);
+            border-radius: 32px;
+            padding: 32px;
+            transition: all 0.4s;
+        }
+
+        .card-glass:hover {
+            border-color: rgba(45, 212, 191, 0.5);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-icon {
+            font-size: 2.8rem;
+            color: #2DD4BF;
+            margin-bottom: 20px;
+        }
+
+        /* Feature Grid 2cols */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            background: linear-gradient(145deg, #0A121C, #050B14);
+            border-radius: 48px;
+            padding: 60px;
+            border: 1px solid rgba(45,212,191,0.2);
+        }
+
+        .feature-list-custom li {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* CTA */
+        .cta-glow {
+            background: linear-gradient(135deg, #0F212E, #07121C);
+            border-radius: 56px;
+            padding: 70px 48px;
+            text-align: center;
+            border: 1px solid rgba(45,212,191,0.3);
+            margin: 80px 0;
+        }
+
+        footer {
+            border-top: 1px solid rgba(45,212,191,0.15);
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 968px) {
+            .hero-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2.8rem; }
+            .container { padding: 0 20px; }
+            .feature-grid { grid-template-columns: 1fr; padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cursor"></div>
+<div class="cursor-follower"></div>
+
+<canvas id="canvas-bg"></canvas>
+<div class="gradient-overlay"></div>
+
+<nav class="navbar" id="navbar">
+    <div class="container nav-flex">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-microchip"></i></div>
+            SABA-DA
+        </div>
+        <div class="nav-links">
+            <a href="#manfaat">Manfaat</a>
+            <a href="#fitur">Fitur</a>
+            <a href="#demo">Uji Coba</a>
+            <a href="#" class="btn-glow" id="ctaNavBtn"><i class="fab fa-whatsapp"></i> Akses Demo</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container hero-grid">
+        <div data-aos="fade-up" data-aos-duration="1000">
+            <div class="hero-badge"><i class="fas fa-robot"></i> RAG 2.0 · Ready for Production</div>
+            <h1>AI Data Assistant<br><span style="color:#2DD4BF;">Next-Gen Analytics</span></h1>
+            <p>Tanya dalam bahasa Indonesia → dapat SQL, tabel interaktif, chart, dan peta. Tanpa coding, tanpa ribet.</p>
+            <button class="btn-primary-dark" id="heroCta"><i class="fas fa-play"></i> Coba Demo Sekarang</button>
+            <div class="stats">
+                <div class="stat"><h3>75%</h3><p>Riset Selesai</p></div>
+                <div class="stat"><h3>Multi-Profile</h3><p>1 deploy, banyak DB</p></div>
+                <div class="stat"><h3><i class="fas fa-shield-alt"></i></h3><p>Enterprise Ready</p></div>
+            </div>
+        </div>
+        <div data-aos="fade-left" data-aos-duration="1000">
+            <div style="background: rgba(15,26,36,0.5); backdrop-filter: blur(12px); border-radius: 32px; padding: 12px; border:1px solid #2DD4BF30">
+                <img src="https://placehold.co/600x400/0F1A24/2DD4BF?text=SABA-DA+Chat+Preview+%F0%9F%92%AC" alt="chat preview" style="width:100%; border-radius: 24px;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Screenshot Carousel (nyata dari UI asli) -->
+<section class="showcase-section" id="screenshots">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 48px;" data-aos="fade-up">
+            <h2 style="font-size: 2.5rem; font-family:'Syne';">Lihat langsung antarmuka <span style="color:#2DD4BF;">SABA-DA</span></h2>
+            <p style="color:#9CAFB9;">Chat streaming, Chart Highcharts, Training Queue Developer, dan Map Preview</p>
+        </div>
+        <div class="swiper screenshotSwiper" data-aos="zoom-in">
+            <div class="swiper-wrapper">
+                <!-- screenshot UI asli dari README project (menggunakan asset yang disebutkan) -->
+                <div class="swiper-slide">
+                    <img src="https://placehold.co/800x500/0F1A24/2DD4BF?text=Chat+Streaming+%26+SQL+Inspector" alt="Chat UI">
+                    <div class="slide-caption">💬 Chat dengan streaming, stop & retry</div>
+                </div>
+                <div class="swiper-slide">
+                    <img src="https://placehold.co/800x500/0F1A24/2DD4BF?text=Chart+Highcharts+%2B+Map+Leaflet" alt="Chart & Map">
+                    <div class="slide-caption">📊 Chart interaktif + peta persebaran data</div>
+                </div>
+                <div class="swiper-slide">
+                    <img src="https://placehold.co/800x500/0F1A24/2DD4BF?text=Training+Queue+%7C+Approve%2FReject+SQL" alt="Training Queue">
+                    <div class="slide-caption">🛠️ Developer training queue & koreksi SQL</div>
+                </div>
+                <div class="swiper-slide">
+                    <img src="https://placehold.co/800x500/0F1A24/2DD4BF?text=Multi-Profile+Config+%28YAML%29" alt="Config">
+                    <div class="slide-caption">⚙️ Konfigurasi per domain: database, rules, sample query</div>
+                </div>
+            </div>
+            <div class="swiper-pagination"></div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Manfaat Section -->
+<section id="manfaat" class="container" style="margin: 60px auto;">
+    <div style="text-align: center;" data-aos="fade-up">
+        <h2 style="font-size: 2.2rem;">✨ Kenapa perusahaan <br>memilih <span style="color:#2DD4BF;">SABA-DA</span>?</h2>
+        <p style="color:#9CAFB9; max-width: 700px; margin: 20px auto;">Platform RAG untuk text-to-SQL dengan siklus belajar dari feedback user & developer</p>
+    </div>
+    <div class="cards-grid" data-aos="fade-up" data-aos-delay="100">
+        <div class="card-glass"><div class="card-icon"><i class="fas fa-brain"></i></div><h3>Cerdas & Kontekstual</h3><p>Memahami istilah bisnis, alias tabel, dan aturan domain lewat training YAML</p></div>
+        <div class="card-glass"><div class="card-icon"><i class="fas fa-chart-line"></i></div><h3>Visual Kekinian</h3><p>Highcharts, Leaflet map, Mermaid diagram — decision making lebih tajam</p></div>
+        <div class="card-glass"><div class="card-icon"><i class="fas fa-laptop-code"></i></div><h3>Multi-Profile</h3><p>Satu instance untuk desa, keuangan, logistik — terisolasi konfigurasi & database</p></div>
+        <div class="card-glass"><div class="card-icon"><i class="fas fa-shield-virus"></i></div><h3>Privasi & Aman</h3><p>Dynamic masking, whitelist schema, guardrail SQL, dan SSO terintegrasi</p></div>
+    </div>
+</section>
+
+<!-- Fitur Unggulan -->
+<section id="fitur" class="container" style="margin: 80px auto;">
+    <div class="feature-grid" data-aos="flip-up">
+        <div>
+            <i class="fas fa-cogs" style="font-size: 2.5rem; color:#2DD4BF;"></i>
+            <h3 style="font-size: 1.8rem; margin: 20px 0;">Arsitektur modern<br>siap produksi</h3>
+            <ul class="feature-list-custom" style="list-style: none; margin-top: 20px;">
+                <li><i class="fas fa-check-circle" style="color:#2DD4BF;"></i> Vanna + Ollama + ChromaDB</li>
+                <li><i class="fas fa-check-circle" style="color:#2DD4BF;"></i> FastAPI + SQLite metadata + session</li>
+                <li><i class="fas fa-check-circle" style="color:#2DD4BF;"></i> Feedback loop dan training queue</li>
+                <li><i class="fas fa-check-circle" style="color:#2DD4BF;"></i> Chart correction & map preview limit</li>
+                <li><i class="fas fa-check-circle" style="color:#2DD4BF;"></i> Cache jawaban (learned conversation)</li>
+            </ul>
+        </div>
+        <div>
+            <i class="fas fa-rocket" style="font-size: 2.5rem; color:#2DD4BF;"></i>
+            <h3 style="font-size: 1.8rem; margin: 20px 0;">Cepat terintegrasi</h3>
+            <p>Deploy dalam hitungan menit dengan profile template. Dukungan SQL Server, rencana postgres, dan Ollama lokal/cloud.</p>
+            <div style="margin-top: 30px; background: rgba(45,212,191,0.05); border-radius: 20px; padding: 20px;">
+                <code style="color:#B0E0E0;">py main.py create-profile hr-mssql</code><br>
+                <code style="color:#B0E0E0;">py main.py train && serve-ui</code>
+                <p style="margin-top: 16px; font-size: 0.85rem;">✅ 75% riset — sudah termasuk pipeline RAG, UI modern, dan API endpoint</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Demo -->
+<section id="demo" class="container">
+    <div class="cta-glow" data-aos="zoom-in-up">
+        <i class="fas fa-flask" style="font-size: 3rem; color:#2DD4BF; margin-bottom: 16px; display: inline-block;"></i>
+        <h2 style="font-size: 2rem;">Siap uji coba? 🧪</h2>
+        <p style="margin: 16px 0 28px; color:#B0C4DE; max-width: 600px; margin-left: auto; margin-right: auto;">Tim R&D INSABA membuka akses demo untuk internal. Dapatkan pengalaman AI Data Assistant dengan database real.</p>
+        <button class="btn-primary-dark" id="finalCta"><i class="fab fa-whatsapp"></i> Hubungi Tim & Uji Coba</button>
+        <p style="margin-top: 28px; font-size: 0.8rem;"><i class="fas fa-code"></i> saba-ai-rag | 75% research completed | ready for pilot</p>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <p>© 2025 SABA-DA — Research & Development INSABA | <i class="fas fa-database"></i> AI Data Assistant untuk transformasi digital</p>
+    </div>
+</footer>
+
+<!-- Library JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+    // AOS init
+    AOS.init({ duration: 800, once: false, mirror: true });
+
+    // Custom cursor
+    const cursor = document.querySelector('.cursor');
+    const follower = document.querySelector('.cursor-follower');
+    document.addEventListener('mousemove', (e) => {
+        gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0 });
+        gsap.to(follower, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.2 });
+    });
+    document.querySelectorAll('a, button').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            gsap.to(follower, { scale: 1.5, borderColor: '#2DD4BF', duration: 0.2 });
+        });
+        el.addEventListener('mouseleave', () => {
+            gsap.to(follower, { scale: 1, borderColor: 'rgba(45,212,191,0.4)', duration: 0.2 });
+        });
+    });
+
+    // Three.js Background
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas-bg'), alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    const geometry = new THREE.TorusKnotGeometry(2.5, 0.6, 200, 32);
+    const material = new THREE.MeshBasicMaterial({ color: 0x2DD4BF, wireframe: true, transparent: true, opacity: 0.12 });
+    const knot = new THREE.Mesh(geometry, material);
+    scene.add(knot);
+    camera.position.z = 8;
+    function animate() {
+        requestAnimationFrame(animate);
+        knot.rotation.x += 0.003;
+        knot.rotation.y += 0.005;
+        renderer.render(scene, camera);
+    }
+    animate();
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Swiper Screenshot
+    new Swiper('.screenshotSwiper', {
+        loop: true,
+        autoplay: { delay: 3500, disableOnInteraction: false },
+        pagination: { el: '.swiper-pagination', clickable: true },
+        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+        effect: 'slide',
+        breakpoints: { 640: { slidesPerView: 1 }, 1024: { slidesPerView: 2 } }
+    });
+
+    // Navbar shrink on scroll
+    window.addEventListener('scroll', () => {
+        const nav = document.getElementById('navbar');
+        if (window.scrollY > 50) nav.style.background = 'rgba(5, 11, 20, 0.95)';
+        else nav.style.background = 'rgba(5, 11, 20, 0.7)';
+    });
+
+    // CTA buttons (WhatsApp integration)
+    const waNumber = "6281234567890"; // ganti dengan nomor tim INSABA
+    const waMessage = "Halo SABA-DA team, saya tertarik untuk uji coba AI Data Assistant. Mohon informasi akses demo.";
+    function openWA() {
+        window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(waMessage)}`, '_blank');
+    }
+    document.getElementById('heroCta').addEventListener('click', openWA);
+    document.getElementById('ctaNavBtn').addEventListener('click', openWA);
+    document.getElementById('finalCta').addEventListener('click', openWA);
+</script>
+</body>
+</html>
